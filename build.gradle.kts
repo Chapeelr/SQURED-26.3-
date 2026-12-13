@@ -17,9 +17,9 @@ repositories {
 
 dependencies {
     add("minecraft", "com.mojang:minecraft:${project.property("minecraft_version")}")
-    add("modImplementation", "net.fabricmc:fabric-loader:${project.property("loader_version")}")
-    add("modImplementation", "net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}")
-    add("modImplementation", "net.fabricmc:fabric-language-kotlin:${project.property("fabric_kotlin_version")}")
+    add("implementation", "net.fabricmc:fabric-loader:${project.property("loader_version")}")
+    add("implementation", "net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}")
+    add("implementation", "net.fabricmc:fabric-language-kotlin:${project.property("fabric_kotlin_version")}")
 }
 
 kotlin {
