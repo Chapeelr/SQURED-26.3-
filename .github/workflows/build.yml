@@ -1,0 +1,60 @@
+name: Build SQURED
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Extract project ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p unpack
+          zip_file="$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)"
+          if [[ -z "$zip_file" ]]; then
+            echo "ERROR: No project ZIP found in repository root"
+            ls -la
+            exit 1
+          fi
+          unzip -q "$zip_file" -d unpack
+          settings_file="$(find unpack -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+          if [[ -z "$settings_file" ]]; then
+            echo "ERROR: Gradle settings file not found in ZIP"
+            find unpack -maxdepth 5 -type f -print
+            exit 1
+          fi
+          project_dir="$(dirname "$settings_file")"
+          echo "PROJECT_DIR=$GITHUB_WORKSPACE/$project_dir" >> "$GITHUB_ENV"
+          echo "Found project: $project_dir"
+
+      - name: Build mod
+        shell: bash
+        run: |
+          set -euxo pipefail
+          gradle -p "$PROJECT_DIR" build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SQURED-JAR
+          path: unpack/**/build/libs/*.jar
+          if-no-files-found: error
