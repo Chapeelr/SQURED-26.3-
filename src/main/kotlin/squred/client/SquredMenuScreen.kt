@@ -15,7 +15,7 @@ class SquredMenuScreen : Screen(Component.literal("SQURED")) {
 
     override fun init() { rebuildWidgets() }
 
-    private fun rebuildWidgets() {
+    override fun rebuildWidgets() {
         clearWidgets()
         val left = width / 2 - panelWidth / 2
         val top = height / 2 - panelHeight / 2

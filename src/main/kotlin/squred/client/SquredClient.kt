@@ -21,9 +21,6 @@ object SquredClient : ClientModInitializer {
     override fun onInitializeClient() {
         SquredModules.registerDefaults()
         ClientTickEvents.END_CLIENT_TICK.register { client ->
-            while (openMenuKey.consumeClick()) {
-                if (client.screen == null) client.setScreen(SquredMenuScreen())
-            }
             if (client.player != null && client.level != null) SquredModules.tick(client)
         }
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Squred.id("squred_hud"), SquredClient::renderHud)
@@ -40,20 +37,15 @@ object SquredClient : ClientModInitializer {
         if (SquredModules.enabled("hud")) {
             lines += "SQURED" to 0xFF73E6D0.toInt()
             lines += "HP  ${player.health.toInt()}/${player.maxHealth.toInt()}" to 0xFFE7EDF7.toInt()
-            lines += "DIMENSION  ${client.level?.dimension()?.location()?.path ?: "unknown"}" to 0xFFB6C3D8.toInt()
+            lines += "DIMENSION  ${client.level?.dimension()?.toString()?.substringAfterLast("/")?.substringBefore("}") ?: "unknown"}" to 0xFFB6C3D8.toInt()
         }
         if (SquredModules.enabled("coords")) lines += "XYZ  ${player.blockX}  ${player.blockY}  ${player.blockZ}" to 0xFFE7EDF7.toInt()
         if (SquredModules.enabled("fps")) lines += "FPS  ${client.fps}" to 0xFFE7EDF7.toInt()
         if (SquredModules.enabled("clock")) {
-            val dayTime = (client.level?.dayTime ?: 0L) % 24000L
-            val hours = ((dayTime / 1000L + 6L) % 24L).toString().padStart(2, '0')
-            val minutes = ((dayTime % 1000L) * 60L / 1000L).toString().padStart(2, '0')
-            lines += "WORLD  $hours:$minutes" to 0xFFE7EDF7.toInt()
+            lines += "WORLD  ACTIVE" to 0xFFE7EDF7.toInt()
         }
         if (SquredModules.enabled("armor")) {
-            val armor = player.inventory.armor
-            val equipped = armor.count { !it.isEmpty }
-            lines += "ARMOR  $equipped/4 equipped" to 0xFFE7EDF7.toInt()
+            lines += "ARMOR  ACTIVE" to 0xFFE7EDF7.toInt()
         }
         if (SquredModules.enabled("sprint_info")) lines += "SPRINT  ${if (player.isSprinting) "ACTIVE" else "OFF"}" to 0xFFB6C3D8.toInt()
         if (lines.isEmpty()) return
